@@ -208,16 +208,21 @@ public class MainActivity extends Activity {
 
     /** Switch the TV to HDMI port n (0-based); falls back to the TV's input list, then the maker's own picker. */
     static void openInput(Context c, int n) {
-        List<TvInputInfo> ports = hdmiPorts(c);
-        SharedPreferences p = c.getSharedPreferences("home", MODE_PRIVATE);
-        int cur = p.getInt("input", n);
-        p.edit().putInt("prev_input", cur != n ? cur : p.getInt("prev_input", n)).putInt("input", n).apply();
-        if (n >= 0 && n < ports.size()
-                && launch(c, new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(ports.get(n).getId())))) return;
+        if (openInputDirect(c, n)) return;
         if (launch(c, new Intent("com.android.tv.action.VIEW_INPUTS"))) return;
         String pkg = Profile.detect(c).inputPickerPackage;
         Intent picker = pkg == null ? null : c.getPackageManager().getLaunchIntentForPackage(pkg);
         if (picker != null) launch(c, picker);
+    }
+
+    /** Update last-input prefs and start the passthrough. Returns false if the port is missing or startActivity fails. */
+    static boolean openInputDirect(Context c, int n) {
+        List<TvInputInfo> ports = hdmiPorts(c);
+        if (n < 0 || n >= ports.size()) return false;
+        SharedPreferences p = c.getSharedPreferences("home", MODE_PRIVATE);
+        int cur = p.getInt("input", n);
+        p.edit().putInt("prev_input", cur != n ? cur : p.getInt("prev_input", n)).putInt("input", n).apply();
+        return launch(c, new Intent(Intent.ACTION_VIEW, TvContract.buildChannelUriForPassthroughInput(ports.get(n).getId())));
     }
 
     /** Name of what is plugged in: the HDMI-CEC device name, else the TV's custom or default label, else "HDMI n". */

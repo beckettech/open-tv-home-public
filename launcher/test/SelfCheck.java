@@ -32,6 +32,9 @@ public class SelfCheck {
         check(((int) resolve.invoke(null, "KEYCODE_UNKNOWN")) == 0, "UNKNOWN is a miss");
         check(((int) resolve.invoke(null, "not_a_key")) == 0 && ((int) resolve.invoke(null, "")) == 0, "junk name is a miss");
         check(((int) resolve.invoke(null, (Object) null)) == 0, "null name is a miss");
+        Method row = m(remap, "chooserRow", int.class, String.class);
+        check(java.util.Arrays.equals((String[]) row.invoke(null, 0, "Game console"), new String[]{"HDMI 1", "Game console"}), "chooser row uses the given name");
+        check(java.util.Arrays.equals((String[]) row.invoke(null, 1, "  "), new String[]{"HDMI 2", "HDMI 2"}), "chooser row falls back when the name is blank");
         Class<?> prof = Class.forName("io.github.beckettech.opentvhome.Profile");
         Method pp = m(prof, "pick", String.class, boolean.class, boolean.class);
         check("AOSP_PROJECTOR".equals(pp.invoke(null, "rockchip", false, true).toString()), "projector profile");

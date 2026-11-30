@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings gear (self-made: eight flat teeth, centre hole). Tinted at runtime. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd"
+        android:pathData="M9.15,4.95L9.75,2.26L14.25,2.26L14.85,4.95L14.97,5.00L17.30,3.52L20.48,6.70L19.00,9.03L19.05,9.15L21.74,9.75L21.74,14.25L19.05,14.85L19.00,14.97L20.48,17.30L17.30,20.48L14.97,19.00L14.85,19.05L14.25,21.74L9.75,21.74L9.15,19.05L9.03,19.00L6.70,20.48L3.52,17.30L5.00,14.97L4.95,14.85L2.26,14.25L2.26,9.75L4.95,9.15L5.00,9.03L3.52,6.70L6.70,3.52L9.03,5.00ZM8.70,12.00a3.30,3.30 0 1,0 6.60,0a3.30,3.30 0 1,0 -6.60,0Z" />
+</vector>

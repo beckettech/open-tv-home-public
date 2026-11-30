@@ -4,6 +4,7 @@ import android.accessibilityservice.AccessibilityService;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.PixelFormat;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
@@ -95,25 +96,35 @@ public class KeyRemapService extends AccessibilityService {
         int types = hdr == null ? 0 : hdr.getSupportedHdrTypes().length;
         return MainActivity.inputLabel(this, MainActivity.hdmiPorts(this), input)
                 + "\nPanel " + m.getPhysicalWidth() + "×" + m.getPhysicalHeight() + " @ " + Math.round(m.getRefreshRate()) + " Hz"
-                + "  ·  HDR formats: " + types;
+                + " · HDR formats: " + types;
     }
 
     private void showOverlay(String text) {
         TextView v = new TextView(this);
-        v.setBackgroundColor(text == null ? 0xFF000000 : 0xCC000000);
-        v.setTextColor(0xFFFFFFFF);
-        v.setTextSize(18);
-        v.setGravity(Gravity.CENTER);
-        v.setPadding(48, 32, 48, 32);
-        if (text != null) v.setText(text);
+        if (text == null) v.setBackgroundColor(0xFF000000);
+        else { // graphite panel, 20dp corners, hairline edge, 32dp in from the corner
+            GradientDrawable g = new GradientDrawable();
+            g.setColor(0xF21C1C1E);
+            g.setCornerRadius(dp(20));
+            g.setStroke(Math.max(1, dp(1)), 0x1AFFFFFF);
+            v.setBackground(g);
+            v.setTextColor(0xFFFFFFFF);
+            v.setTextSize(16);
+            v.setLineSpacing(dp(4), 1f);
+            v.setPadding(dp(24), dp(16), dp(24), dp(16));
+            v.setText(text);
+        }
         WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
                 text == null ? -1 : -2, text == null ? -1 : -2, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN, PixelFormat.TRANSLUCENT);
         lp.gravity = text == null ? Gravity.CENTER : Gravity.TOP | Gravity.END;
+        if (text != null) { lp.x = dp(32); lp.y = dp(32); }
         getSystemService(WindowManager.class).addView(v, lp);
         overlay = v;
         if (text != null) handler.postDelayed(this::hideOverlay, 5000);
     }
+
+    private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
     private void hideOverlay() {
         handler.removeCallbacksAndMessages(null);

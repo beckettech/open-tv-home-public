@@ -28,7 +28,7 @@ import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.animation.OvershootInterpolator;
+import android.view.animation.PathInterpolator;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
@@ -587,7 +587,7 @@ public class MainActivity extends Activity {
     // ---------------------------------------------------------------- Shelf (modelled on a streaming-box home)
 
     /** Glow colours for the Themes and Settings tiles and the apps; inputs glow in their own colour. */
-    private static final int GLOW_THEMES = 0xFF8E5CE6, GLOW_OTHER = 0xFF8E8E93;
+    private static final int GLOW_THEMES = 0xFF636366, GLOW_OTHER = 0xFF8E8E93;
     private GradientDrawable glow;
     private int glowColor;
     private android.animation.ValueAnimator glowAnim;
@@ -646,9 +646,9 @@ public class MainActivity extends Activity {
         row.setClipToPadding(false);
         for (int n = 0; n < in.size(); n++) row.addView(tvApp(inputArt(n, in.get(n).name, w, h, dp(16), false), in.get(n).name, in.get(n).open, inputColor(n)));
         for (App a : apps()) row.addView(tvApp(appArt(a, w, h, dp(16), false), a.name, a.open, GLOW_OTHER));
-        FrameLayout themes = glyphTile("◐", 0xFF5E5CE6, 0xFFBF5AF2, Color.WHITE, dp(16));
+        FrameLayout themes = iconTile(R.drawable.ic_theme, 0xFF48484A, 0xFF2C2C2E, Color.WHITE, dp(16), dp(36));
         row.addView(tvApp(themes, "Themes", this::showThemes, GLOW_THEMES));
-        FrameLayout settings = glyphTile("⚙", 0xFFE5E5EA, 0xFF8E8E93, 0xFF3A3A3C, dp(16));
+        FrameLayout settings = iconTile(R.drawable.ic_settings, 0xFFE5E5EA, 0xFF8E8E93, 0xFF3A3A3C, dp(16), dp(36));
         row.addView(tvApp(settings, "Settings", this::showSettings, GLOW_OTHER));
         android.widget.HorizontalScrollView shelf = new android.widget.HorizontalScrollView(this);
         shelf.setHorizontalScrollBarEnabled(false);
@@ -672,10 +672,10 @@ public class MainActivity extends Activity {
         shelfTile(tile, action, label, glowColor);
         c.addView(tile, llp(dp(150), dp(90), 0));
         LinearLayout.LayoutParams lpl = new LinearLayout.LayoutParams(-2, -2);
-        lpl.topMargin = dp(14);
+        lpl.topMargin = dp(12);
         c.addView(label, lpl);
         LinearLayout.LayoutParams cp = new LinearLayout.LayoutParams(-2, -2);
-        cp.rightMargin = dp(30);
+        cp.rightMargin = dp(32);
         c.setLayoutParams(cp);
         return c;
     }
@@ -700,17 +700,17 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    /** Rounded gradient tile with one large glyph (original art). */
-    private FrameLayout glyphTile(String glyph, int top, int bottom, int color, float corner) {
+    /** Rounded tile with one tinted line icon centred in a fixed-size box (Themes, Settings). */
+    private FrameLayout iconTile(int icon, int top, int bottom, int tint, float corner, int size) {
         FrameLayout t = new FrameLayout(this);
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{top, bottom});
         bg.setCornerRadius(corner);
         t.setBackground(bg);
         t.setClipToOutline(true);
-        TextView g = text(40, "sans-serif", color);
-        g.setText(glyph);
-        g.setGravity(Gravity.CENTER);
-        t.addView(g, new FrameLayout.LayoutParams(-1, -1));
+        ImageView i = new ImageView(this);
+        i.setImageResource(icon);
+        i.setColorFilter(tint);
+        t.addView(i, new FrameLayout.LayoutParams(size, size, Gravity.CENTER));
         return t;
     }
 
@@ -770,10 +770,10 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setGravity(Gravity.BOTTOM);
         row.setClipChildren(false);
-        row.addView(dockIcon(glyphTile("◐", 0xFF5AC8FA, 0xFF1E6FD9, Color.WHITE, dp(12)), "Themes", this::showThemes, true));
+        row.addView(dockIcon(iconTile(R.drawable.ic_theme, 0xFF5AC8FA, 0xFF1E6FD9, Color.WHITE, dp(12), dp(28)), "Themes", this::showThemes, true));
         for (View v : hd) row.addView(v);
         for (App a : apps()) row.addView(dockIcon(appArt(a, dp(52), dp(52), dp(12), false), a.name, a.open, false));
-        row.addView(dockIcon(glyphTile("⚙", 0xFFD1D1D6, 0xFF7C7C80, 0xFF2C2C2E, dp(12)), "Settings", this::showSettings, false));
+        row.addView(dockIcon(iconTile(R.drawable.ic_settings, 0xFFD1D1D6, 0xFF7C7C80, 0xFF2C2C2E, dp(12), dp(28)), "Settings", this::showSettings, false));
         FrameLayout dock = new FrameLayout(this);
         dock.setClipChildren(false);
         View shelf = new View(this);
@@ -911,8 +911,8 @@ public class MainActivity extends Activity {
         bar.addView(mid, lp(-2, -2, Gravity.CENTER_HORIZONTAL | Gravity.BOTTOM, 0, 0, 0, dp(8)));
         // Round Themes and Home Settings buttons sit in the bar's two pods (see ChannelBar).
         int d = Math.round(barH * 0.52f), cy = Math.round(barH * 0.58f);
-        bar.addView(channelButton("◐", this::showThemes), lp(d, d, Gravity.TOP | Gravity.START, Math.round(w * 0.1f) - d / 2, cy - d / 2, 0, 0));
-        bar.addView(channelButton("⚙", this::showSettings), lp(d, d, Gravity.TOP | Gravity.END, 0, cy - d / 2, Math.round(w * 0.1f) - d / 2, 0));
+        bar.addView(channelButton(R.drawable.ic_theme, this::showThemes), lp(d, d, Gravity.TOP | Gravity.START, Math.round(w * 0.1f) - d / 2, cy - d / 2, 0, 0));
+        bar.addView(channelButton(R.drawable.ic_settings, this::showSettings), lp(d, d, Gravity.TOP | Gravity.END, 0, cy - d / 2, Math.round(w * 0.1f) - d / 2, 0));
         root.addView(bar, lp(-1, barH, Gravity.BOTTOM, 0, 0, 0, 0));
         root.setClipChildren(false);
         return root;
@@ -958,10 +958,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    private TextView channelButton(String label, Runnable action) {
-        TextView b = text(label.length() > 1 ? 20 : 34, "sans-serif-medium", 0xFF9AA0A6);
-        b.setText(label);
-        b.setGravity(Gravity.CENTER);
+    private FrameLayout channelButton(int icon, Runnable action) {
+        FrameLayout b = new FrameLayout(this);
+        ImageView glyph = new ImageView(this);
+        glyph.setImageResource(icon);
+        glyph.setColorFilter(0xFF9AA0A6);
+        b.addView(glyph, new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER));
         b.setFocusable(true);
         b.setOnClickListener(v -> action.run());
         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFFFFFFFF, 0xFFE3E7EA});
@@ -971,7 +973,7 @@ public class MainActivity extends Activity {
         b.setOnFocusChangeListener((v, has) -> {   // focused: filled blue with white glyph, so it reads from across the room
             bg.setColors(has ? new int[]{0xFF6FD3F7, 0xFF1FA5DC} : new int[]{0xFFFFFFFF, 0xFFE3E7EA});
             bg.setStroke(dp(has ? 4 : 3), has ? 0xFF0E86BD : 0xFF34BEED);
-            b.setTextColor(has ? Color.WHITE : 0xFF9AA0A6);
+            glyph.setColorFilter(has ? Color.WHITE : 0xFF9AA0A6);
             v.animate().scaleX(has ? 1.2f : 1f).scaleY(has ? 1.2f : 1f).setDuration(180).start();
         });
         return b;
@@ -1062,7 +1064,7 @@ public class MainActivity extends Activity {
         List<View> order = new ArrayList<>();
         for (View v : hd) order.add(v);
         for (App a : apps()) order.add(classicIcon(appArt(a, dp(48), dp(48), dp(6), false), a.name, a.open));
-        order.add(classicIcon(glyphTile("⚙", 0xFFE8E4D4, 0xFF9C9A8E, 0xFF20457F, dp(6)), "Settings", this::showSettings));
+        order.add(classicIcon(iconTile(R.drawable.ic_settings, 0xFFE8E4D4, 0xFF9C9A8E, 0xFF20457F, dp(6), dp(28)), "Settings", this::showSettings));
         LinearLayout icons = new LinearLayout(this);
         for (int i = 0; i < order.size(); i += 5) {
             LinearLayout col = new LinearLayout(this);
@@ -1216,10 +1218,10 @@ public class MainActivity extends Activity {
         row.setClipChildren(false);
         row.setClipToPadding(false);   // the focused icon grows past its margin: don't cut its ring at the padding edge
         row.setPadding(half, 0, half, 0);
-        row.addView(pocketIcon(pocketGlyph("◐", 0xFFFF9EC7, 0xFF8E7CFF), "Themes", this::showThemes, scroll, thumb), llp(sz, sz, dp(10)));
+        row.addView(pocketIcon(pocketArt(R.drawable.ic_theme, 0xFF7FD0FF, 0xFF2D9BE0, Color.WHITE), "Themes", this::showThemes, scroll, thumb), llp(sz, sz, dp(10)));
         for (View v : hd) row.addView(v, llp(sz, sz, dp(10)));
         for (App a : apps()) row.addView(pocketIcon(appArt(a, sz, sz, dp(18), false), a.name, a.open, scroll, thumb), llp(sz, sz, dp(10)));
-        row.addView(pocketIcon(pocketGlyph("⚙", 0xFFD7DCE1, 0xFF9AA3AC), "Settings", this::showSettings, scroll, thumb), llp(sz, sz, dp(10)));
+        row.addView(pocketIcon(pocketArt(R.drawable.ic_settings, 0xFFE4E8EC, 0xFFB4BCC4, 0xFF4A5057), "Settings", this::showSettings, scroll, thumb), llp(sz, sz, dp(10)));
         scroll.setHorizontalScrollBarEnabled(false);
         scroll.setClipChildren(false);
         scroll.setClipToPadding(false);
@@ -1311,17 +1313,9 @@ public class MainActivity extends Activity {
         return art;
     }
 
-    private FrameLayout pocketGlyph(String glyph, int light, int dark) {
-        FrameLayout t = new FrameLayout(this);
-        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{light, dark});
-        bg.setCornerRadius(dp(18));
-        t.setBackground(bg);
-        t.setClipToOutline(true);
-        TextView g = text(38, "sans-serif", Color.WHITE);
-        g.setText(glyph);
-        g.setGravity(Gravity.CENTER);
-        g.setShadowLayer(dp(2), 0, dp(1), 0x40000000);
-        t.addView(g, new FrameLayout.LayoutParams(-1, -1));
+    /** A glossy Pocket icon: one-hue tone shift, a tinted line icon, a soft top gloss. */
+    private FrameLayout pocketArt(int icon, int light, int dark, int tint) {
+        FrameLayout t = iconTile(icon, light, dark, tint, dp(18), dp(40));
         View gloss = new View(this);
         gloss.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0x4DFFFFFF, 0x00FFFFFF}));
         t.addView(gloss, new FrameLayout.LayoutParams(-1, dp(40)));
@@ -1411,8 +1405,8 @@ public class MainActivity extends Activity {
         row.setClipToPadding(false);
         for (int n = 0; n < in.size(); n++) row.addView(tvApp(inputArt(n, in.get(n).name, w, h, dp(16), false), in.get(n).name, in.get(n).open, 0));
         for (App a : apps()) row.addView(tvApp(appArt(a, w, h, dp(16), false), a.name, a.open, 0));
-        row.addView(tvApp(glyphTile("◐", 0xFF5E5CE6, 0xFFBF5AF2, Color.WHITE, dp(16)), "Themes", this::showThemes, 0));
-        row.addView(tvApp(glyphTile("⚙", 0xFFE5E5EA, 0xFF8E8E93, 0xFF3A3A3C, dp(16)), "Settings", this::showSettings, 0));
+        row.addView(tvApp(iconTile(R.drawable.ic_theme, 0xFF48484A, 0xFF2C2C2E, Color.WHITE, dp(16), dp(36)), "Themes", this::showThemes, 0));
+        row.addView(tvApp(iconTile(R.drawable.ic_settings, 0xFFE5E5EA, 0xFF8E8E93, 0xFF3A3A3C, dp(16), dp(36)), "Settings", this::showSettings, 0));
         android.widget.HorizontalScrollView shelf = new android.widget.HorizontalScrollView(this);
         shelf.setHorizontalScrollBarEnabled(false);
         shelf.setClipChildren(false);
@@ -1433,10 +1427,13 @@ public class MainActivity extends Activity {
         tiles.add(t);
     }
 
+    /** One ease-out for focus zoom in every theme (Wave uses the same curve); no overshoot. Not static: the JVM SelfCheck loads this class. */
+    private final PathInterpolator ease = new PathInterpolator(.2f, .8f, .2f, 1f);
+
     private void grow(View v, boolean has, float scale) {
         if (has && tiles.contains(v)) focused = tiles.indexOf(v);
         v.animate().scaleX(has ? scale : 1f).scaleY(has ? scale : 1f)
-                .setInterpolator(new OvershootInterpolator(2f)).setDuration(220).start();
+                .setInterpolator(ease).setDuration(220).start();
     }
 
     /** App-private external dir: adb can push here and the app reads it without any storage permission. */

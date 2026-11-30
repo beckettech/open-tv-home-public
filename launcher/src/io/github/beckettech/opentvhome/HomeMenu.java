@@ -127,8 +127,8 @@ final class HomeMenu {
         List<View> views = new ArrayList<>();
         for (Row r : rows) {
             View v = rowView(d, r, big);
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(is("wave") ? 38 : is("classic") ? 30 : is("dock") ? 28 : 42));
-            p.topMargin = dp(is("classic") || is("dock") ? 1 : is("wave") ? 2 : 6);
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, dp(is("wave") ? 38 : is("classic") ? 30 : is("dock") ? 28 : 44));
+            p.topMargin = dp(is("classic") || is("dock") ? 1 : is("wave") ? 2 : 8);
             list.addView(v, p);
             views.add(v);
         }
@@ -216,7 +216,7 @@ final class HomeMenu {
     }
 
     private int titleColor() {
-        return is("classic") ? Color.WHITE : is("channels") ? 0xFF8A8F94 : is("pocket") ? Color.WHITE : Color.WHITE;
+        return is("channels") ? 0xFF8A8F94 : Color.WHITE;
     }
 
     private Drawable panelBg() {

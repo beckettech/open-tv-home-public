@@ -1,0 +1,41 @@
+import io.github.beckettech.opentvhome.MainActivity;
+
+import java.lang.reflect.Method;
+
+/** Plain-JVM check of the launcher's pure logic. Run: launcher/test/run.sh */
+public class SelfCheck {
+    public static void main(String[] a) throws Exception {
+        Method boot = m(MainActivity.class, "shouldOpenAtBoot", boolean.class, int.class, int.class);
+        check((boolean) boot.invoke(null, true, 7, 6), "first launch after boot opens HDMI");
+        check(!(boolean) boot.invoke(null, true, 7, 7), "process restart same boot does not");
+        check(!(boolean) boot.invoke(null, false, 7, 6), "disabled");
+        check(!(boolean) boot.invoke(null, true, -1, 6), "unknown boot count");
+        Method next = m(MainActivity.class, "nextTheme", String.class);
+        check("dock".equals(next.invoke(null, "shelf")) && "scenes".equals(next.invoke(null, "wave"))
+                && "shelf".equals(next.invoke(null, "scenes")), "theme cycle wraps through Scenes");
+        Method pick = m(MainActivity.class, "pick", String[].class);
+        check("TV".equals(pick.invoke(null, (Object) new String[]{null, " ", " TV ", "HDMI 1"})), "first non-blank label");
+        Method dens = m(MainActivity.class, "densityFor", int.class);
+        check((int) dens.invoke(null, 1280) == 213 && (int) dens.invoke(null, 1920) == 320, "960dp-wide layout");
+        Class<?> remap = Class.forName("io.github.beckettech.opentvhome.KeyRemapService");
+        Method parse = m(remap, "parse", String.class);
+        check(java.util.Arrays.equals((String[]) parse.invoke(null, "KEYCODE_F1 = hdmi2"), new String[]{"KEYCODE_F1", "hdmi2"}), "parse");
+        check(parse.invoke(null, "KEYCODE_F1=launch_rocket") == null && parse.invoke(null, "junk") == null, "parse rejects");
+        Class<?> prof = Class.forName("io.github.beckettech.opentvhome.Profile");
+        Method pp = m(prof, "pick", String.class, boolean.class, boolean.class);
+        check("AOSP_PROJECTOR".equals(pp.invoke(null, "rockchip", false, true).toString()), "projector profile");
+        check("TCL_GOOGLE_TV".equals(pp.invoke(null, "TCL", true, false).toString()), "TCL profile");
+        check("GENERIC_TV".equals(pp.invoke(null, "Google", true, false).toString())
+                && "GENERIC_TV".equals(pp.invoke(null, "TCL", false, false).toString()), "generic profile");
+        Class<?> w = Class.forName("io.github.beckettech.opentvhome.Weather");
+        java.lang.reflect.Field on = w.getDeclaredField("DEFAULT_ON");
+        on.setAccessible(true);
+        check(!(boolean) on.get(null), "weather off by default");
+        java.lang.reflect.Field def = MainActivity.class.getDeclaredField("DEFAULT_THEME");
+        def.setAccessible(true);
+        check("wave".equals(def.get(null)), "Wave is the default theme");
+        System.out.println("SelfCheck OK");
+    }
+    static Method m(Class<?> c, String n, Class<?>... p) throws Exception { Method x = c.getDeclaredMethod(n, p); x.setAccessible(true); return x; }
+    static void check(boolean ok, String what) { if (!ok) throw new AssertionError(what); }
+}

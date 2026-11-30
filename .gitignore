@@ -1,0 +1,27 @@
+# build output
+build/
+*.apk
+*.aab
+*.dex
+*.class
+# signing material (keep keys outside the repo)
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+keystore.properties
+local.properties
+.env
+.env.*
+# Gradle / IDE (this project uses launcher/build.sh, not Gradle)
+.gradle/
+.idea/
+.vscode/
+.DS_Store
+# user art packs (only the guide is tracked)
+packs/*
+!packs/ASSETS.md
+# local config
+config/home.json

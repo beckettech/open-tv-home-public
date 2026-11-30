@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wave icon: a gear. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="96dp" android:height="96dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M10.5,2h3l0.5,2.6a8,8 0,0 1,1.9 1.1l2.5,-0.9 1.5,2.6 -2,1.7a8,8 0,0 1,0 2.2l2,1.7 -1.5,2.6 -2.5,-0.9a8,8 0,0 1,-1.9 1.1L13.5,22h-3l-0.5,-2.6a8,8 0,0 1,-1.9 -1.1l-2.5,0.9 -1.5,-2.6 2,-1.7a8,8 0,0 1,0 -2.2l-2,-1.7 1.5,-2.6 2.5,0.9A8,8 0,0 1,10 4.6zM12,8.5a3.5,3.5 0,1 0,0 7a3.5,3.5 0,1 0,0 -7z" />
+</vector>

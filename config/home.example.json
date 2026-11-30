@@ -1,0 +1,16 @@
+{
+  "_comment": "Planned settings file. Copy to home.json. The app does not read it yet. Theme, background and open-HDMI-at-power-on are set in Home Settings. Remap defaults come from the built-in device profile (see the README).",
+  "profile": "auto",
+  "theme": "wave",
+  "openHdmiAtPowerOn": false,
+  "weather": {
+    "enabled": false
+  },
+  "remapKeys": [
+    "KEYCODE_TV_INPUT=input_picker",
+    "KEYCODE_F1=hdmi1",
+    "KEYCODE_F2=hdmi2",
+    "KEYCODE_F3=hdmi3"
+  ],
+  "inputPickerPackage": null
+}

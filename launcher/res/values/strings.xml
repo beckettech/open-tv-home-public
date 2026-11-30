@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Open TV Home</string>
+    <string name="remap_description">Lets chosen remote buttons switch inputs and themes. Does nothing until you turn it on.</string>
+</resources>

@@ -93,6 +93,7 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         prefs = getSharedPreferences("home", MODE_PRIVATE);
         profile = Profile.detect(this);
+        SelfHeal.check(getApplicationContext(), false, null); // remapper: re-arm if listed but not bound
         prefs.registerOnSharedPreferenceChangeListener(prefsChanged);
         prewarm();
         registerReceiver(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON));

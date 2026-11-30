@@ -125,6 +125,14 @@ Defaults live in `launcher/src/io/github/beckettech/opentvhome/Profile.java` unt
 `config/home.json` is wired up. `config/home.example.json` shows the intended shape, with entries of the
 form `KEYCODE_NAME=action`.
 
+After an update Android can leave the service listed as enabled but unbound, so remapped keys stop
+working. A one-time grant lets the app re-arm only its own service after an update, at boot, and
+when Home opens:
+
+    adb shell pm grant io.github.beckettech.opentvhome android.permission.WRITE_SECURE_SETTINGS
+
+Without the grant the remapper still works if you turn it on and it stays bound.
+
 ## Device profiles
 
 Picked automatically: TCL Google TV (TCL remote keys, TCL's input picker as a fallback), Android 7.1

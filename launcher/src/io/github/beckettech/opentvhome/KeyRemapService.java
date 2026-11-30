@@ -41,9 +41,12 @@ public class KeyRemapService extends AccessibilityService {
     private int chooserIndex;
     private int lastCode = -1;
     private boolean lastConsumed;
+    /** True while the system has this service connected; SelfHeal re-arms it when listed but not live. */
+    static volatile boolean live;
 
     @Override
     protected void onServiceConnected() {
+        live = true;
         map.clear();
         for (String entry : Profile.detect(this).remapKeys) {
             String[] kv = parse(entry);
@@ -412,6 +415,7 @@ public class KeyRemapService extends AccessibilityService {
     @Override public void onAccessibilityEvent(AccessibilityEvent e) { }
     @Override public void onInterrupt() { }
     @Override public void onDestroy() {
+        live = false;
         hideOverlay();
         hideChooser();
         super.onDestroy();

@@ -48,8 +48,26 @@ public class SelfCheck {
         java.lang.reflect.Field def = MainActivity.class.getDeclaredField("DEFAULT_THEME");
         def.setAccessible(true);
         check("wave".equals(def.get(null)), "Wave is the default theme");
+        String us = "io.github.beckettech.opentvhome/.KeyRemapService";
+        String full = "io.github.beckettech.opentvhome/io.github.beckettech.opentvhome.KeyRemapService";
+        String other = "com.a/.A:" + us + ":com.b/com.b.B";
+        check(has(other, us) && !has("com.a/.A", us) && !has(null, us), "selfheal contains");
+        check("com.a/.A:com.b/com.b.B".equals(cut(other, us, full)), "selfheal remove keeps others in order");
+        check("com.a/.A".equals(cut("com.a/.A:" + full, us, full)), "selfheal remove full form");
+        check("".equals(cut(us, us, full)) && "".equals(cut(null, us)), "selfheal remove only/null");
+        check("com.a/.A:com.b/com.b.B:".concat(us).equals(add("com.a/.A:com.b/com.b.B", us, full)), "selfheal add appends");
+        check(us.equals(add("", us, full)) && us.equals(add(null, us, full)), "selfheal add to empty");
+        check(other.equals(add(other, us, full)), "selfheal add is idempotent");
         System.out.println("SelfCheck OK");
     }
+    static Object callHeal(String name, Class<?>[] types, Object... args) throws Exception {
+        Method m = Class.forName("io.github.beckettech.opentvhome.SelfHeal").getDeclaredMethod(name, types);
+        m.setAccessible(true);
+        return m.invoke(null, args);
+    }
+    static boolean has(String list, String e) throws Exception { return (boolean) callHeal("contains", new Class<?>[]{String.class, String.class}, list, e); }
+    static String cut(String list, String... ours) throws Exception { return (String) callHeal("without", new Class<?>[]{String.class, String[].class}, list, ours); }
+    static String add(String list, String... ours) throws Exception { return (String) callHeal("with", new Class<?>[]{String.class, String[].class}, list, ours); }
     static Method m(Class<?> c, String n, Class<?>... p) throws Exception { Method x = c.getDeclaredMethod(n, p); x.setAccessible(true); return x; }
     static void check(boolean ok, String what) { if (!ok) throw new AssertionError(what); }
 }

@@ -748,7 +748,7 @@ public class MainActivity extends Activity {
         LinearLayout menus = new LinearLayout(this);
         menus.setGravity(Gravity.CENTER_VERTICAL);
         ImageView mark = new ImageView(this);
-        mark.setImageResource(R.drawable.ic_home);
+        mark.setImageResource(R.drawable.ic_dock_mark);
         mark.setColorFilter(0xFF1E1E1E);
         menus.addView(mark, new LinearLayout.LayoutParams(dp(14), dp(14)));
         for (String m : new String[]{"Home", "File", "Edit", "View", "Go", "Window", "Help"}) {

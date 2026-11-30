@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="io.github.beckettech.opentvhome"
-    android:versionCode="9"
-    android:versionName="0.8.1">
+    android:versionCode="10"
+    android:versionName="1.0.0">
 
     <!-- No network or location permissions. minSdk 25 (Android 7.1); newer APIs are behind runtime checks. -->
     <!-- WRITE_SECURE_SETTINGS (granted once via `pm grant`) lets SelfHeal re-arm KeyRemapService. -->

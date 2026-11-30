@@ -6,7 +6,7 @@ A themeable home screen for any Android TV, including Google TV and Android 7.1 
 found at runtime, and named from HDMI-CEC when the TV reports them. On a projector it shows the single HDMI
 input. No network access, no accounts.
 
-Status: early (version 0.8.1). Weather is off and not built yet.
+Status: 1.0.0. Weather is off and not built yet.
 
 Package: `io.github.beckettech.opentvhome`.
 
@@ -29,7 +29,7 @@ those makers.
 
 ## Screenshots
 
-Captured on a test device with no HDMI inputs connected.
+Renders of each theme, with no HDMI inputs connected. Not captured from a TV.
 
 Wave (default):
 

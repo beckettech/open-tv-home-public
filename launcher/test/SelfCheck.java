@@ -21,6 +21,17 @@ public class SelfCheck {
         Method parse = m(remap, "parse", String.class);
         check(java.util.Arrays.equals((String[]) parse.invoke(null, "KEYCODE_F1 = hdmi2"), new String[]{"KEYCODE_F1", "hdmi2"}), "parse");
         check(parse.invoke(null, "KEYCODE_F1=launch_rocket") == null && parse.invoke(null, "junk") == null, "parse rejects");
+        String[] num = (String[]) parse.invoke(null, "178=input_picker");
+        check(num != null && num[0].equals("178") && num[1].equals("input_picker"), "parse numeric keycode");
+        Method resolve = m(remap, "resolveKeyCode", String.class);
+        check(((int) resolve.invoke(null, "178")) == 178, "numeric 178 is TV_INPUT");
+        check(((int) resolve.invoke(null, "KEYCODE_TV_INPUT")) == 178, "KEYCODE_TV_INPUT via name");
+        check(((int) resolve.invoke(null, "TV_INPUT")) == 178, "TV_INPUT without prefix");
+        check(((int) resolve.invoke(null, "KEYCODE_HOME")) == 3, "KEYCODE_HOME");
+        check(((int) resolve.invoke(null, "0")) == 0 && ((int) resolve.invoke(null, "-1")) == 0, "non-positive numbers miss");
+        check(((int) resolve.invoke(null, "KEYCODE_UNKNOWN")) == 0, "UNKNOWN is a miss");
+        check(((int) resolve.invoke(null, "not_a_key")) == 0 && ((int) resolve.invoke(null, "")) == 0, "junk name is a miss");
+        check(((int) resolve.invoke(null, (Object) null)) == 0, "null name is a miss");
         Class<?> prof = Class.forName("io.github.beckettech.opentvhome.Profile");
         Method pp = m(prof, "pick", String.class, boolean.class, boolean.class);
         check("AOSP_PROJECTOR".equals(pp.invoke(null, "rockchip", false, true).toString()), "projector profile");

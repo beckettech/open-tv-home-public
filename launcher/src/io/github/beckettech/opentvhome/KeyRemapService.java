@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
+import android.util.Log;
 import android.view.Display;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -16,12 +17,16 @@ import android.view.WindowManager;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.TextView;
 
+import java.lang.reflect.Field;
+
 import java.util.HashMap;
 import java.util.Map;
 
-/** Remote buttons -> actions, from the device profile's remap keys ("KEYCODE_NAME=action"). Keys not listed pass through untouched.
+/** Remote buttons -> actions, from the device profile's remap keys ("KEYCODE_NAME=action" or "178=action"). Keys not listed pass through untouched.
  *  Does nothing until the user turns it on under Accessibility. */
 public class KeyRemapService extends AccessibilityService {
+
+    static final String TAG = "KeyRemapService";
 
     static final String[] ACTIONS = {"hdmi1", "hdmi2", "hdmi3", "previous_input", "cycle_inputs", "picture_off",
             "picture_mode", "switch_theme", "next_wallpaper", "input_info", "input_picker", "disabled"};
@@ -32,21 +37,93 @@ public class KeyRemapService extends AccessibilityService {
 
     @Override
     protected void onServiceConnected() {
+        map.clear();
         for (String entry : Profile.detect(this).remapKeys) {
             String[] kv = parse(entry);
-            // Some makers add their own key names to the platform table, so look them up rather than hard-coding numbers.
-            int code = kv == null ? 0 : KeyEvent.keyCodeFromString(kv[0]);
-            if (code > 0) map.put(code, kv[1]);
+            if (kv == null) {
+                Log.w(TAG, "miss malformed or unknown action: " + entry);
+                continue;
+            }
+            int code = resolveKeyCode(kv[0]);
+            if (code > 0) {
+                map.put(code, kv[1]);
+                Log.i(TAG, "resolved " + kv[0] + " -> " + code + " (" + kv[1] + ")");
+            } else {
+                Log.w(TAG, "miss " + kv[0] + " (" + kv[1] + ")");
+            }
         }
     }
 
-    /** "KEYCODE_X=hdmi1" -> {"KEYCODE_X", "hdmi1"}; null for malformed lines or unknown actions. */
+    /** "KEYCODE_X=hdmi1" or "178=input_picker" -> {"KEYCODE_X", "hdmi1"}; null for malformed lines or unknown actions. */
     static String[] parse(String entry) {
         int eq = entry == null ? -1 : entry.indexOf('=');
         if (eq <= 0) return null;
         String key = entry.substring(0, eq).trim(), action = entry.substring(eq + 1).trim();
         for (String a : ACTIONS) if (a.equals(action)) return new String[]{key, action};
         return null;
+    }
+
+    /**
+     * Resolve a remap key: a positive Android keycode number, then {@link KeyEvent#keyCodeFromString},
+     * then reflection on {@code KeyEvent.KEYCODE_*} (for vendor names the firmware added as fields only).
+     */
+    static int resolveKeyCode(String name) {
+        if (name == null || name.isEmpty()) return 0;
+        Integer numbered = positiveInt(name);
+        if (numbered != null) return numbered;
+        int code = keyCodeFromStringSafe(name);
+        if (code > 0) return code;
+        if (name.startsWith("KEYCODE_")) {
+            code = keyCodeFromStringSafe(name.substring("KEYCODE_".length()));
+            if (code > 0) return code;
+        } else {
+            code = keyCodeFromStringSafe("KEYCODE_" + name);
+            if (code > 0) return code;
+        }
+        return keyCodeFromField(name);
+    }
+
+    /** Positive decimal keycode, or null if this is not a number. 0 and negatives are misses. */
+    static Integer positiveInt(String name) {
+        if (name.isEmpty()) return null;
+        int i = 0;
+        if (name.charAt(0) == '-' || name.charAt(0) == '+') i = 1;
+        if (i == name.length()) return null;
+        for (; i < name.length(); i++) if (name.charAt(i) < '0' || name.charAt(i) > '9') return null;
+        try {
+            int n = Integer.parseInt(name);
+            return n > 0 ? n : 0;
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    static int keyCodeFromStringSafe(String name) {
+        try {
+            int code = KeyEvent.keyCodeFromString(name);
+            return code > 0 ? code : 0;
+        } catch (RuntimeException e) {
+            return 0;
+        }
+    }
+
+    /** Look up KeyEvent.KEYCODE_* including vendor fields missing from the SDK jar. */
+    static int keyCodeFromField(String name) {
+        int code = readKeyEventField(name);
+        if (code > 0) return code;
+        if (name.startsWith("KEYCODE_")) return readKeyEventField(name);
+        return readKeyEventField("KEYCODE_" + name);
+    }
+
+    static int readKeyEventField(String field) {
+        try {
+            Field f = KeyEvent.class.getField(field);
+            if (f.getType() != int.class) return 0;
+            int v = f.getInt(null);
+            return v > 0 ? v : 0;
+        } catch (ReflectiveOperationException e) {
+            return 0;
+        }
     }
 
     @Override

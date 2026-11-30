@@ -6,7 +6,7 @@ import android.os.Build;
 
 /**
  * What differs per device family, picked at runtime. Everything else is shared.
- * Phase 1 adds a home.json override; for now detection only.
+ * home.json can override remap keys and the input picker; see HomeConfig.
  */
 enum Profile {
     /** TCL Google TV (Android 11+): HDMI ports from TvInputManager, TCL's own source panel as the fallback, TCL remote keys. */

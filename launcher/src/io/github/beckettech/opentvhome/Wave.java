@@ -2,7 +2,7 @@
  * Adapted from XMB Home by amachador, https://github.com/amachador/xmb-home (app/src/main/java/com/oso/xmbhome/MainActivity.java
  * and Flat.java), MIT License, Copyright (c) 2026 amachador. Full licence text: THIRD_PARTY/xmb-home-LICENSE.txt.
  * Changed: the cross bar, rows, glow, transitions and screensaver are moved out of an Activity into this view controller, and the
- * catalog is the launcher's own items (Settings: Theme, Home Settings; Inputs: the devices; Apps: the apps row). No Now Playing ticker. Class renamed Xmb -> Wave. Icons load through Pack (user art pack, else our vectors).
+ * catalog is the launcher's own items (Settings: Theme, Home Settings; Inputs: the devices; Apps: the apps row). No Now Playing ticker. Icons load through Pack (user art pack, else our vectors).
  */
 package io.github.beckettech.opentvhome;
 

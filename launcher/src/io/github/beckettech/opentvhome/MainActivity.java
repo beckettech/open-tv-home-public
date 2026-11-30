@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().removeCallbacks(rebuild);
         unregisterReceiver(tick);
         if (menu != null) menu.dismiss();
-        if (xmb != null) xmb.stop();
+        if (waveMenu != null) waveMenu.stop();
     }
 
     @Override
@@ -151,14 +151,14 @@ public class MainActivity extends Activity {
     @Override
     public void onWindowFocusChanged(boolean has) {
         super.onWindowFocusChanged(has);
-        if (xmb == null) return;
-        if (has) xmb.focusBack();
-        else if (menu == null) xmb.wave.stop();
+        if (waveMenu == null) return;
+        if (has) waveMenu.focusBack();
+        else if (menu == null) waveMenu.wave.stop();
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        if (xmb != null && xmb.key(e)) return true; // Wave: the cross bar moves its own selection
+        if (waveMenu != null && waveMenu.key(e)) return true; // Wave: the cross bar moves its own selection
         // The remote's Input button while home is showing: the TV's input list, else ours.
         if (e.getKeyCode() == KeyEvent.KEYCODE_TV_INPUT && profile != Profile.AOSP_PROJECTOR) {
             if (e.getAction() == KeyEvent.ACTION_UP) openSources();
@@ -356,8 +356,8 @@ public class MainActivity extends Activity {
         if (menu != null) menu.dismiss();
         Dialog d = m.show();
         menu = d;
-        if (xmb != null) xmb.dimForPanel();
-        d.setOnDismissListener(x -> { if (menu == x) { menu = null; if (xmb != null) xmb.wakeFromIdle(); } });
+        if (waveMenu != null) waveMenu.dimForPanel();
+        d.setOnDismissListener(x -> { if (menu == x) { menu = null; if (waveMenu != null) waveMenu.wakeFromIdle(); } });
         return d;
     }
 
@@ -375,7 +375,7 @@ public class MainActivity extends Activity {
         Bitmap b = previews.get(key);
         if (b != null) return b;
         List<View> savedTiles = new ArrayList<>(tiles);
-        TextView c = clock, d = date, dt = pocketTitle; ImageView w = wall; Wave x = xmb; View cal = pocketCal; GradientDrawable gl = glow;
+        TextView c = clock, d = date, dt = pocketTitle; ImageView w = wall; Wave x = waveMenu; View cal = pocketCal; GradientDrawable gl = glow;
         int f = focused; String df = dateFormat;
         try {
             dateFormat = dateFormatFor(t);
@@ -392,9 +392,9 @@ public class MainActivity extends Activity {
         } catch (RuntimeException e) {
             b = null;
         } finally {
-            if (xmb != null && xmb != x) xmb.stop();
+            if (waveMenu != null && waveMenu != x) waveMenu.stop();
             tiles.clear(); tiles.addAll(savedTiles);
-            clock = c; date = d; pocketTitle = dt; wall = w; xmb = x; pocketCal = cal; glow = gl; focused = f; dateFormat = df;
+            clock = c; date = d; pocketTitle = dt; wall = w; waveMenu = x; pocketCal = cal; glow = gl; focused = f; dateFormat = df;
             Sky.fixedRgb = WAVE_BG_RGB[index(WAVE_BGS, waveBg())];
         }
         return b;
@@ -518,7 +518,7 @@ public class MainActivity extends Activity {
         pocketCal = null;
         if (glowAnim != null) glowAnim.cancel();
         glow = null;
-        if (xmb != null) { xmb.stop(); xmb = null; }
+        if (waveMenu != null) { waveMenu.stop(); waveMenu = null; }
         String t = theme();
         dateFormat = dateFormatFor(t);
         setContentView(buildFor(t));
@@ -527,7 +527,7 @@ public class MainActivity extends Activity {
         date.setVisibility(showClock ? View.VISIBLE : View.INVISIBLE);
         if (pocketCal != null) pocketCal.setVisibility(showClock ? View.VISIBLE : View.INVISIBLE);
         updateClock();
-        if (xmb != null) { xmb.start(); if (menu != null) xmb.dimMenu(0); }
+        if (waveMenu != null) { waveMenu.start(); if (menu != null) waveMenu.dimMenu(0); }
         else tiles.get(Math.max(0, Math.min(focused, tiles.size() - 1))).requestFocus();
     }
 
@@ -1350,14 +1350,14 @@ public class MainActivity extends Activity {
 
     // ---------------------------------------------------------------- Wave: cross-bar menu (Wave, WaveView, Sky, Fonts from xmb-home, MIT)
 
-    private Wave xmb;
+    private Wave waveMenu;
 
     /** Wave: a screen-on is a wake (xmb-home's wake transition), whether Home is in front already or resumes now. */
     private final BroadcastReceiver screenOn = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
             Wave.screenOnAt = android.os.SystemClock.uptimeMillis();
-            if (xmb != null && hasWindowFocus()) xmb.playWake();
+            if (waveMenu != null && hasWindowFocus()) waveMenu.playWake();
         }
     };
 
@@ -1376,11 +1376,11 @@ public class MainActivity extends Activity {
             inputs.items.add(new Wave.Item("No inputs", "Nothing connected", R.drawable.wave_inputs, null, false,
                     () -> android.widget.Toast.makeText(this, "No inputs found", android.widget.Toast.LENGTH_SHORT).show()));
         for (App a : apps()) apps.items.add(new Wave.Item(a.name, null, 0, appArt(a, dp(96), dp(54), dp(8), false), false, a.open));
-        xmb = new Wave(this, java.util.Arrays.asList(settings, inputs, apps), 1);
-        xmb.still = !on("waves");
-        clock = xmb.clock;
+        waveMenu = new Wave(this, java.util.Arrays.asList(settings, inputs, apps), 1);
+        waveMenu.still = !on("waves");
+        clock = waveMenu.clock;
         date = new TextView(this); // the cross-bar clock carries the date
-        return xmb.root;
+        return waveMenu.root;
     }
 
     // ---------------------------------------------------------------- Scenes (placeholder; Phase 3 adds real scenes)
@@ -1547,7 +1547,7 @@ public class MainActivity extends Activity {
         boolean is24 = android.text.format.DateFormat.is24HourFormat(this);
         clock.setText(new SimpleDateFormat(is24 ? "H:mm" : "h:mm a", Locale.getDefault()).format(now.getTime()));
         date.setText(new SimpleDateFormat(dateFormat, Locale.getDefault()).format(now.getTime()));
-        if (xmb != null) xmb.updateClock();
+        if (waveMenu != null) waveMenu.updateClock();
         if (pocketCal != null) pocketCal.invalidate();
     }
 

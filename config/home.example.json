@@ -1,16 +1,26 @@
 {
-  "_comment": "Planned settings file. Copy to home.json. The app does not read it yet. Theme, background and open-HDMI-at-power-on are set in Home Settings. Remap defaults come from the built-in device profile (see the README).",
+  "_comment": "Copy to home.json in the app's files dir (see the README). Theme, background and open-HDMI-at-power-on can also be set in Home Settings; values here apply only when that setting has not been changed yet. Remap keys and tiles here override the built-in defaults.",
   "profile": "auto",
   "theme": "wave",
   "openHdmiAtPowerOn": false,
-  "weather": {
-    "enabled": false
-  },
   "remapKeys": [
     "KEYCODE_TV_INPUT=input_picker",
+    "178=input_picker",
     "KEYCODE_F1=hdmi1",
     "KEYCODE_F2=hdmi2",
     "KEYCODE_F3=hdmi3"
   ],
-  "inputPickerPackage": null
+  "inputPickerPackage": null,
+  "inputNames": {
+    "1": "HDMI 1",
+    "2": "Game console"
+  },
+  "appTiles": [
+    {"label": "YouTube", "packages": ["com.google.android.youtube.tv", "com.google.android.youtube"]},
+    {"label": "Chrome", "packages": ["com.android.chrome"]},
+    {"label": "Play Store", "packages": ["com.android.vending"]},
+    {"label": "Spelunkr", "packages": ["tv.spelunkr.app", "io.github.beckettech.spelunkrtv"]},
+    {"label": "BackWhenTV", "packages": ["stream.backwhen"]},
+    {"label": "Cameras", "packages": ["io.github.beckettech.opentvcameras"]}
+  ]
 }

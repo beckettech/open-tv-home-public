@@ -1,11 +1,12 @@
 # Open TV Home
 
-A home screen (launcher) for Android TV, Google TV and Android 7.1 projectors. HDMI inputs are found at runtime,
-and named from HDMI-CEC when the TV reports them. On a projector it shows the single HDMI input. No network
-access, no accounts.
+![Open TV Home](docs/banner.png)
 
-Status: early (version 0.8.1). Weather is off and not built yet. `config/home.example.json` shows a planned
-settings file; the app does not read it yet.
+A themeable home screen for any Android TV, including Google TV and Android 7.1 projectors. HDMI inputs are
+found at runtime, and named from HDMI-CEC when the TV reports them. On a projector it shows the single HDMI
+input. No network access, no accounts.
+
+Status: early (version 0.8.1). Weather is off and not built yet.
 
 Package: `io.github.beckettech.opentvhome`.
 
@@ -121,9 +122,9 @@ Actions: `hdmi1`, `hdmi2`, `hdmi3`, `previous_input`, `cycle_inputs`, `picture_o
 `switch_theme`, `next_wallpaper`, `input_info`, `input_picker`, `disabled`. Unlisted keys keep their normal
 behaviour. The `disabled` action swallows the key and does nothing else.
 
-Defaults live in `launcher/src/io/github/beckettech/opentvhome/Profile.java` until the planned
-`config/home.json` is wired up. `config/home.example.json` shows the intended shape, with entries of the
-form `KEYCODE_NAME=action`.
+Built-in remap defaults live in `launcher/src/io/github/beckettech/opentvhome/Profile.java`. You can
+override remaps, the input picker package, HDMI display names and the apps row with a `home.json` file
+(see Settings below). Entries are `KEYCODE_NAME=action` or a numeric keycode such as `178=input_picker`.
 
 After an update Android can leave the service listed as enabled but unbound, so remapped keys stop
 working. A one-time grant lets the app re-arm only its own service after an update, at boot, and
@@ -137,6 +138,19 @@ Without the grant the remapper still works if you turn it on and it stays bound.
 
 Picked automatically: TCL Google TV (TCL remote keys, TCL's input picker as a fallback), Android 7.1
 projector (one HDMI input), and generic Android TV / Google TV.
+
+## Settings
+
+Copy `config/home.example.json` to the app's own files folder (no extra permission needed):
+
+    /sdcard/Android/data/io.github.beckettech.opentvhome/files/home.json
+
+For example: `adb push config/home.json /sdcard/Android/data/io.github.beckettech.opentvhome/files/home.json`
+
+`config/home.json` is git-ignored. A missing or unreadable file leaves the built-in defaults in place:
+YouTube, Chrome and Play Store (if installed), plus Wi-Fi, Bluetooth and All apps. Theme, background and
+"Open HDMI at power-on" can also be changed in Home Settings; values in the file apply only when that
+setting has not been changed yet.
 
 ## Art packs
 

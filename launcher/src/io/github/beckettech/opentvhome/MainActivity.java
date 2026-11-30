@@ -92,6 +92,9 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         prefs = getSharedPreferences("home", MODE_PRIVATE);
+        HomeConfig cfg = HomeConfig.load(this);
+        if (cfg.theme != null && !prefs.contains("theme")) prefs.edit().putString("theme", cfg.theme).apply();
+        if (cfg.openHdmiAtPowerOn != null && !prefs.contains("boot_hdmi")) prefs.edit().putBoolean("boot_hdmi", cfg.openHdmiAtPowerOn).apply();
         profile = Profile.detect(this);
         SelfHeal.check(getApplicationContext(), false, null); // remapper: re-arm if listed but not bound
         prefs.registerOnSharedPreferenceChangeListener(prefsChanged);
@@ -211,7 +214,7 @@ public class MainActivity extends Activity {
     static void openInput(Context c, int n) {
         if (openInputDirect(c, n)) return;
         if (launch(c, new Intent("com.android.tv.action.VIEW_INPUTS"))) return;
-        String pkg = Profile.detect(c).inputPickerPackage;
+        String pkg = HomeConfig.pickerPackage(c);
         Intent picker = pkg == null ? null : c.getPackageManager().getLaunchIntentForPackage(pkg);
         if (picker != null) launch(c, picker);
     }
@@ -229,6 +232,8 @@ public class MainActivity extends Activity {
     /** Name of what is plugged in: the HDMI-CEC device name, else the TV's custom or default label, else "HDMI n". */
     static String inputLabel(Context c, List<TvInputInfo> ports, int n) {
         if (n < 0 || n >= ports.size()) return "HDMI " + (n + 1);
+        String override = HomeConfig.load(c).inputName(n);
+        if (override != null) return override;
         String id = ports.get(n).getId(), cec = null;
         TvInputManager tim = tvInputs(c);
         if (tim != null) for (TvInputInfo t : tim.getTvInputList()) if (id.equals(t.getParentId())) cec = str(t.loadLabel(c));
@@ -418,11 +423,14 @@ public class MainActivity extends Activity {
     /** The apps row, in this order, leaving out anything not installed. */
     private List<App> apps() {
         List<App> l = new ArrayList<>();
-        pkgApp(l, "YouTube", "com.google.android.youtube.tv", "com.google.android.youtube");
-        pkgApp(l, "Chrome", "com.android.chrome");
-        pkgApp(l, "Spelunkr", "tv.spelunkr.app", "io.github.beckettech.spelunkrtv");
-        pkgApp(l, "BackWhenTV", "stream.backwhen");
-        pkgApp(l, "Play Store", "com.android.vending");
+        HomeConfig.AppTile[] tiles = HomeConfig.load(this).appTiles;
+        if (tiles != null) {
+            for (HomeConfig.AppTile t : tiles) pkgApp(l, t.label, t.packages);
+        } else {
+            pkgApp(l, "YouTube", "com.google.android.youtube.tv", "com.google.android.youtube");
+            pkgApp(l, "Chrome", "com.android.chrome");
+            pkgApp(l, "Play Store", "com.android.vending");
+        }
         if (profile == Profile.AOSP_PROJECTOR) { // the projector's own file manager and keystone/settings app, if installed
             pkgApp(l, "Files", "com.android.rockchip");
             pkgApp(l, "Projector settings", "com.hotack.hotackcommsettings");

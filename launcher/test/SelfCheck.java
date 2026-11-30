@@ -58,6 +58,31 @@ public class SelfCheck {
         check("com.a/.A:com.b/com.b.B:".concat(us).equals(add("com.a/.A:com.b/com.b.B", us, full)), "selfheal add appends");
         check(us.equals(add("", us, full)) && us.equals(add(null, us, full)), "selfheal add to empty");
         check(other.equals(add(other, us, full)), "selfheal add is idempotent");
+        Class<?> cfg = Class.forName("io.github.beckettech.opentvhome.HomeConfig");
+        Method parseCfg = m(cfg, "parse", String.class);
+        Object empty = parseCfg.invoke(null, " ");
+        check(field(empty, "remapKeys") == null, "empty json uses profile remaps");
+        Object sample = parseCfg.invoke(null, new String(java.nio.file.Files.readAllBytes(
+                java.nio.file.Paths.get("../config/home.example.json")), "UTF-8"));
+        String[] keys = (String[]) field(sample, "remapKeys");
+        check(keys != null && keys.length == 5 && keys[1].equals("178=input_picker"), "example remap keys");
+        check(((Boolean) field(sample, "inputPickerPackageSet"))
+                && field(sample, "inputPickerPackage") == null, "example picker is unset");
+        Method iname = m(cfg, "inputName", int.class);
+        check("HDMI 1".equals(iname.invoke(sample, 0)) && "Game console".equals(iname.invoke(sample, 1))
+                && iname.invoke(sample, 2) == null, "example input names");
+        Object[] tiles = (Object[]) field(sample, "appTiles");
+        check(tiles != null && tiles.length == 6 && "Cameras".equals(field(tiles[5], "label")), "example app tiles");
+        check("wave".equals(field(sample, "theme"))
+                && Boolean.FALSE.equals(field(sample, "openHdmiAtPowerOn")), "example theme and boot");
+        Object skip = parseCfg.invoke(null, "{\"appTiles\":[{\"label\":\"\",\"packages\":[\"x.y\"]},{\"label\":\"Ok\",\"packages\":[\"a.b\"]}]}");
+        Object[] kept = (Object[]) field(skip, "appTiles");
+        check(kept != null && kept.length == 1 && "Ok".equals(field(kept[0], "label")), "blank app tiles dropped");
+        Method port = m(cfg, "portIndex", String.class);
+        check(((Integer) port.invoke(null, "2")) == 1 && port.invoke(null, "0") == null && port.invoke(null, "a") == null, "port index is 1-based");
+        boolean bad = false;
+        try { parseCfg.invoke(null, "{"); } catch (java.lang.reflect.InvocationTargetException e) { bad = e.getCause() != null; }
+        check(bad, "malformed json is rejected");
         System.out.println("SelfCheck OK");
     }
     static Object callHeal(String name, Class<?>[] types, Object... args) throws Exception {
@@ -68,6 +93,11 @@ public class SelfCheck {
     static boolean has(String list, String e) throws Exception { return (boolean) callHeal("contains", new Class<?>[]{String.class, String.class}, list, e); }
     static String cut(String list, String... ours) throws Exception { return (String) callHeal("without", new Class<?>[]{String.class, String[].class}, list, ours); }
     static String add(String list, String... ours) throws Exception { return (String) callHeal("with", new Class<?>[]{String.class, String[].class}, list, ours); }
+    static Object field(Object o, String n) throws Exception {
+        java.lang.reflect.Field f = o.getClass().getDeclaredField(n);
+        f.setAccessible(true);
+        return f.get(o);
+    }
     static Method m(Class<?> c, String n, Class<?>... p) throws Exception { Method x = c.getDeclaredMethod(n, p); x.setAccessible(true); return x; }
     static void check(boolean ok, String what) { if (!ok) throw new AssertionError(what); }
 }

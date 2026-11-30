@@ -48,7 +48,9 @@ public class KeyRemapService extends AccessibilityService {
     protected void onServiceConnected() {
         live = true;
         map.clear();
-        for (String entry : Profile.detect(this).remapKeys) {
+        HomeConfig cfg = HomeConfig.load(this);
+        String[] keys = cfg.remapKeys != null ? cfg.remapKeys : Profile.detect(this).remapKeys;
+        for (String entry : keys) {
             String[] kv = parse(entry);
             if (kv == null) {
                 Log.w(TAG, "miss malformed or unknown action: " + entry);
@@ -203,7 +205,7 @@ public class KeyRemapService extends AccessibilityService {
 
     private boolean openInputPicker() {
         if (launch(new Intent("com.android.tv.action.VIEW_INPUTS"), "VIEW_INPUTS")) return true;
-        String pkg = Profile.detect(this).inputPickerPackage;
+        String pkg = HomeConfig.pickerPackage(this);
         if (pkg != null) {
             Intent picker = getPackageManager().getLaunchIntentForPackage(pkg);
             if (launch(picker, pkg)) return true;

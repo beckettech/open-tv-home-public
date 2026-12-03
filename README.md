@@ -156,6 +156,10 @@ setting has not been changed yet.
 
 Every theme renders with drawn art. You can add your own images; see `packs/ASSETS.md`.
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). To report a vulnerability, see [SECURITY.md](SECURITY.md).
+
 ## Licence
 
 MIT, see `LICENSE`. Third-party notices: `NOTICE.md`.
